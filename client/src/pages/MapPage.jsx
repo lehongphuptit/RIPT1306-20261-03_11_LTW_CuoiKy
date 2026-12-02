@@ -5,10 +5,9 @@ import {api} from '../services/api.js';
 import '@vietmap/vietmap-gl-js/dist/vietmap-gl.css';
 import './map-page.css';
 
-const TILE_KEY = import.meta.env.VITE_VIETMAP_TILE_KEY;
 const DEFAULT_CENTER = [106.7,16.2];
 const FALLBACK_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-const VIETMAP_STYLE = TILE_KEY ? `https://maps.vietmap.vn/maps/styles/tm/style.json?apikey=${encodeURIComponent(TILE_KEY)}` : null;
+const MAP_API = new URL(api.defaults.baseURL.replace(/\/$/, '') + '/map', window.location.origin).href;
 const TILE_ERROR_TEXT = 'VIETMAP không tải được tile bằng VietMapGL. Đã chuyển sang bản đồ dự phòng OpenFreeMap; kiểm tra Network để biết mã HTTP và quyền Tilemap.';
 const QUICK_PLACES = [
   {name:'Hà Nội',center:[105.8542,21.0285],zoom:11},
@@ -55,7 +54,8 @@ export default function MapPage({revision=0}){
    if(cancelled||!el.current)return;
    map=new vietmapgl.Map({
     container:el.current,
-    style:VIETMAP_STYLE || FALLBACK_STYLE,
+    style:MAP_API + '/maps/styles/tm/style.json',
+    transformRequest: url => ({url: url.replace(/^https:\/\/wanderly-map\.invalid\//, MAP_API + '/')}),
     center:DEFAULT_CENTER,zoom:5.1,minZoom:3,maxZoom:19,
     attributionControl:true
    });
@@ -69,10 +69,10 @@ export default function MapPage({revision=0}){
       return;
     }
     console.warn('VIETMAP:', safeMessage);
-    if (/Unable to parse the tile|Failed to load|HTTP status|403|401|423|429|Unexpected token|JSON/i.test(message)) {
+    if (/Unable to parse the tile|Failed to load|HTTP status|403|401|423|429|502|503|Unexpected token|JSON/i.test(message)) {
       tileParseErrors += 1;
       setTileDetails(safeMessage);
-      if (tileParseErrors >= 2) {
+      if (!map.isStyleLoaded() || tileParseErrors >= 2) {
         usingFallback = true;
         setStatus(TILE_ERROR_TEXT);
         map.setStyle(FALLBACK_STYLE);
@@ -104,7 +104,6 @@ export default function MapPage({revision=0}){
  return <section className="wanderly-map-page">
   <div className="wanderly-map-heading"><h1>Khám phá Việt Nam</h1></div>
   <div className="wanderly-map-quick"><button type="button" onClick={()=>mapRef.current?.flyTo({center:DEFAULT_CENTER,zoom:5.1})}><Navigation size={15}/> Toàn Việt Nam</button>{QUICK_PLACES.map(p=><button key={p.name} type="button" onClick={()=>mapRef.current?.flyTo({center:p.center,zoom:p.zoom})}>{p.name}</button>)}</div>
-  {!TILE_KEY?<div className="wanderly-map-alert">Chưa cấu hình VIETMAP Tilemap API Key. Đang dùng bản đồ dự phòng OpenFreeMap. Thêm <code>VITE_VIETMAP_TILE_KEY</code> vào <code>client/.env.local</code> rồi khởi động lại Vite để thử VIETMAP.</div>:null}
   {status&&<div className="wanderly-map-alert" role="status">{status}{tileDetails&&<details><summary>Chi tiết lỗi tile (đã ẩn API key)</summary><code style={{overflowWrap:'anywhere'}}>{tileDetails}</code></details>}</div>}
   <div className="wanderly-map-canvas" ref={el} aria-label="Bản đồ VIETMAP" />
   <div className="wanderly-map-footer"><span><MapPin size={15}/> {posts.length} nhật ký có tọa độ trong dữ liệu đã tải</span><Link to="/">Xem nhật ký <RefreshCw size={14}/></Link></div>
