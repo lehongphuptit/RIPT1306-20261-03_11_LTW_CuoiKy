@@ -1,11 +1,7 @@
 # VIETMAP trong Wanderly
 
-1. Tạo `client/.env.local` với `VITE_VIETMAP_TILE_KEY=YOUR_TILEMAP_KEY`. Không đưa Services API Key vào Vite.
-2. Chạy `cd client && npm install && npm run dev`.
-3. Nếu xuất hiện lỗi `Unable to parse the tile`, vào F12 > Network, chọn file `.pbf`, kiểm tra HTTP Status và Response (che API key).
-4. Theo tài liệu VIETMAP, tài khoản Trial có thể chưa được bật Tile API; HTTP 423 có thể là thiếu quyền, hết quota hoặc sai loại key. Liên hệ VIETMAP để bật quyền nếu cần. Đổi code frontend không thể cấp quyền server.
-5. Bản đồ tự chuyển sang OpenFreeMap nếu tile VIETMAP lỗi nhiều lần. Trước khi trình bày, kiểm tra tên địa danh và đường ranh giới, đặc biệt là Hoàng Sa và Trường Sa, trên nguồn bản đồ đang hiển thị ở mức thu phóng phù hợp.
+Đặt `VIETMAP_TILE_KEY` trong `server/.env` ở máy cá nhân hoặc trong biến môi trường của backend khi triển khai. Dùng Tilemap Key có quyền truy cập bản đồ đường phố.
 
-Tài liệu: https://maps.vietmap.vn/docs/map-api/tilemap/ và https://maps.vietmap.vn/docs/map-api/errors/
+Khởi động lại backend sau khi đổi key. Frontend tải tài nguyên từ đường dẫn `/map` bên dưới địa chỉ API của Wanderly. Khi hai phần chạy ở hai tên miền khác nhau, đặt `VITE_API_URL` thành địa chỉ API của backend và cấu hình `CLIENT_URL` trên server.
 
-Lưu ý: Tilemap key được gửi qua browser; hạn chế referrer/domain trong Console và tạo lại key đã chia sẻ công khai.
+Nếu key cũ từng dùng trong bản frontend đã chia sẻ, tạo key mới, kiểm tra bản đồ rồi thu hồi key cũ trong VIETMAP Console.

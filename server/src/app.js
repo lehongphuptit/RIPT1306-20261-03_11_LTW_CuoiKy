@@ -9,6 +9,7 @@ import { accounts } from "./accounts.js";
 import { posts } from "./posts.js";
 import { drafts } from "./drafts.js";
 import { management } from "./admin.js";
+import { mapAssets } from "./map.js";
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
@@ -50,6 +51,7 @@ export function createApp() {
     posts,
     management,
   );
+  app.use("/api/map", mapAssets);
   app.use((req, res) =>
     res.status(404).json({ error: { message: "Không tìm thấy API" } }),
   );
