@@ -1,1 +1,66 @@
 .wanderly-map-page{width:100%;min-width:0;padding:4px 0 24px}.wanderly-map-heading{margin:6px 0 18px}.wanderly-map-eyebrow{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#2c9a86}.wanderly-map-heading h1{font-size:clamp(24px,3vw,32px);font-weight:800;margin:8px 0}.wanderly-map-heading p{font-size:14px;opacity:.7}.wanderly-map-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.wanderly-map-quick button{display:inline-flex;align-items:center;gap:6px;border:1px solid #c8ded7;border-radius:99px;padding:8px 12px;background:#fff;color:#245d51;font-size:12px;font-weight:700;cursor:pointer}.wanderly-map-quick button:hover{background:#e9f8f2}.wanderly-map-canvas{height:clamp(390px,68vh,680px);width:100%;overflow:hidden;border-radius:18px;background:#d8e8e5;border:1px solid #cbded7}.wanderly-map-marker{border:0;background:#fff;border-radius:50%;width:34px;height:34px;box-shadow:0 2px 10px #0005;cursor:pointer;font-size:18px}.wanderly-map-popup{max-width:200px;font-family:inherit;color:#263c35}.wanderly-map-popup strong{font-size:13px}.wanderly-map-popup p{font-size:12px;margin:5px 0}.wanderly-map-popup a{display:block;margin-top:8px;color:#008b70;font-weight:700}.wanderly-map-alert{padding:12px 14px;border:1px solid #e2c47c;background:#fff7dd;color:#5c471a;border-radius:10px;margin:10px 0;font-size:13px}.wanderly-map-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:12px;font-size:12px;opacity:.8}.wanderly-map-footer span,.wanderly-map-footer a{display:flex;align-items:center;gap:5px}.wanderly-map-disclaimer{font-size:11px;opacity:.6;line-height:1.5;margin-top:12px}.wv2.dark .wanderly-map-quick button{background:#183b35;color:#e4f8ef;border-color:#335c53}@media(max-width:768px){.wanderly-map-canvas{height:60vh;min-height:380px;border-radius:12px}.wanderly-map-quick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.wanderly-map-quick button{white-space:nowrap}.wanderly-map-heading{padding:0 4px}}
+/* Searchable destination panel */
+.wanderly-map-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:stretch}
+.wanderly-map-layout .wanderly-map-canvas{height:clamp(480px,70vh,700px)}
+.wanderly-map-places{min-width:0;border:1px solid #e4e9e5;border-radius:18px;background:#fff;padding:18px;display:flex;flex-direction:column;max-height:700px}
+.wanderly-map-places h2{font-family:Georgia,serif;font-size:23px;font-weight:600;margin:0 0 5px;color:#28372f}
+.wanderly-map-places>p{font-size:12px;color:#78847b;line-height:1.5;margin:0 0 16px}
+.wanderly-map-places label{font-size:13px;font-weight:750;margin-bottom:9px;color:#263d33}
+.wanderly-place-search{display:flex;align-items:center;gap:8px;border:1px solid #e1e7e3;border-radius:12px;padding:0 12px;color:#778c81;background:#fff}
+.wanderly-place-search:focus-within{border-color:#329a83;box-shadow:0 0 0 2px #329a8322}
+.wanderly-place-search input{width:100%;min-width:0;border:0;outline:0;padding:12px 0;font:inherit;font-size:13px;background:transparent;color:#263d33}
+.wanderly-map-all{border:0;background:#eef8f4;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:9px;color:#176d58;font-weight:700;margin:12px 0 6px;cursor:pointer;text-align:left}
+.wanderly-map-place-list{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin}
+.wanderly-map-place{width:100%;display:flex;align-items:center;gap:10px;padding:13px 9px;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;cursor:pointer;color:#34483d}
+.wanderly-map-place:hover{background:#f4faf6}.wanderly-map-place.is-selected{border-color:#c18b49;background:#fffcf6}
+.wanderly-place-pin{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e8f5f0;color:#288e76}
+.wanderly-place-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.wanderly-place-info strong{font-size:13px}.wanderly-place-info small{font-size:11px;line-height:1.4;color:#87918a}
+.wanderly-map-empty{padding:22px 10px;font-size:13px;color:#7c8781;text-align:center}
+.wanderly-map-places .wanderly-map-count-note{font-size:10px;color:#929b95;margin:12px 0 0}
+.wv2.dark .wanderly-map-places{background:#19302a;border-color:#35534a}.wv2.dark .wanderly-map-places h2,.wv2.dark .wanderly-map-places label{color:#ecf8f0}.wv2.dark .wanderly-place-search{background:#1e3a31;border-color:#426457}.wv2.dark .wanderly-place-search input{color:#fff}.wv2.dark .wanderly-map-place{color:#ecf8f0}.wv2.dark .wanderly-map-place:hover,.wv2.dark .wanderly-map-place.is-selected{background:#285144}
+@media(max-width:1000px){.wanderly-map-layout{grid-template-columns:minmax(0,1fr)}.wanderly-map-places{max-height:430px}.wanderly-map-layout .wanderly-map-canvas{height:55vh;min-height:380px}}
+@media(max-width:600px){.wanderly-map-places{padding:14px}.wanderly-map-layout{gap:12px}}
+
+/* Layout refinement: preserve the original full-width VietMap canvas. */
+.wanderly-map-layout{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.wanderly-map-layout .wanderly-map-canvas{width:100%;height:clamp(480px,68vh,680px);flex:none}
+.wanderly-map-places{width:100%;max-height:none;padding:14px 16px;border-radius:14px;display:grid;grid-template-columns:minmax(160px,1fr) minmax(180px,1.5fr);gap:8px 16px;align-items:center}
+.wanderly-map-places h2{font-size:18px;margin:0}
+.wanderly-map-places>p{font-size:11px;margin:0;grid-column:1}
+.wanderly-map-places label{font-size:12px;margin:0;grid-column:2;grid-row:1}
+.wanderly-place-search{grid-column:2;grid-row:2;padding:0 10px}
+.wanderly-place-search input{padding:8px 0;font-size:12px}
+.wanderly-map-all{grid-column:1 / -1;margin:3px 0;padding:7px 10px;font-size:12px}
+.wanderly-map-place-list{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;max-height:176px;overflow-y:auto}
+.wanderly-map-place{padding:8px;gap:8px}
+.wanderly-place-pin{width:28px;height:28px}
+.wanderly-map-places .wanderly-map-count-note{grid-column:1 / -1;margin:2px 0 0}
+@media(max-width:1000px){.wanderly-map-layout{display:flex;flex-direction:column}.wanderly-map-layout .wanderly-map-canvas{height:clamp(440px,65vh,680px)}.wanderly-map-places{max-height:none}}
+@media(max-width:600px){.wanderly-map-places{grid-template-columns:1fr;padding:12px}.wanderly-map-places h2,.wanderly-map-places>p,.wanderly-map-places label,.wanderly-place-search,.wanderly-map-all,.wanderly-map-place-list,.wanderly-map-places .wanderly-map-count-note{grid-column:1;grid-row:auto}.wanderly-map-place-list{grid-template-columns:1fr;max-height:220px}.wanderly-map-layout .wanderly-map-canvas{height:60vh;min-height:380px}}
+
+/* UI polish: consistent Vietnamese-friendly font and compact destination cards */
+.wanderly-map-page{font-family:'Segoe UI',Arial,'Noto Sans',sans-serif;color:#263c34}
+.wanderly-map-page *{box-sizing:border-box}
+.wanderly-map-heading h1{font-family:inherit;font-weight:700;letter-spacing:-.025em;font-size:clamp(27px,2.7vw,36px);line-height:1.25;margin:0 0 9px}
+.wanderly-map-heading p{line-height:1.6;color:#697a71;opacity:1}
+.wanderly-map-layout{gap:14px}
+.wanderly-map-places{padding:18px 20px;gap:10px 20px;box-shadow:0 3px 18px rgba(30,69,53,.04)}
+.wanderly-map-places h2{font-family:inherit;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.4}
+.wanderly-map-places>p{font-size:12px;line-height:1.55}
+.wanderly-place-search{border-color:#dbe6df;transition:border-color .15s,box-shadow .15s}
+.wanderly-place-search:focus-within{box-shadow:0 0 0 3px #329a831a}
+.wanderly-place-search input{font-family:inherit;font-size:13px;padding:11px 0}
+.wanderly-map-all{font-family:inherit;font-size:12px;padding:9px 13px}
+.wanderly-map-place-list{max-height:210px;gap:5px 12px;padding:2px 5px 2px 0;scrollbar-color:#b9c9c1 transparent}
+.wanderly-map-place{font-family:inherit;min-width:0;padding:10px;transition:background .15s,border-color .15s}
+.wanderly-map-place.is-selected{border-color:#b4d9ca;background:#eef8f2}
+.wanderly-place-info strong{font-size:13px;line-height:1.35}
+.wanderly-place-info small{font-size:11px;line-height:1.5;color:#78857c;overflow-wrap:anywhere}
+.wanderly-map-places .wanderly-map-count-note{font-size:11px;line-height:1.5;border-top:1px solid #f0f2ef;padding-top:7px}
+.wanderly-map-footer{color:#718078;opacity:1}
+.wanderly-map-place:focus-visible,.wanderly-map-all:focus-visible{outline:2px solid #238e76;outline-offset:2px}
+.wv2.dark .wanderly-map-page{color:#e7f4ec}
+.wv2.dark .wanderly-map-places{box-shadow:none}
+.wv2.dark .wanderly-map-place.is-selected{background:#285144;border-color:#426457}
+@media(max-width:700px){.wanderly-map-places{grid-template-columns:1fr;gap:8px;padding:14px}.wanderly-map-places h2,.wanderly-map-places>p,.wanderly-map-places label,.wanderly-place-search,.wanderly-map-all,.wanderly-map-place-list,.wanderly-map-places .wanderly-map-count-note{grid-column:1;grid-row:auto}.wanderly-map-place-list{grid-template-columns:1fr;max-height:260px}.wanderly-map-layout .wanderly-map-canvas{height:58vh;min-height:370px}}
