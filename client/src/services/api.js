@@ -35,7 +35,7 @@ api.interceptors.response.use(
 );
 export const errorMessage = (e) =>
   e.response?.data?.error?.message ||
-  "Không kết nối được máy chủ. Kiểm tra backend và VITE_API_URL.";
+  "Chưa kết nối được. Vui lòng thử lại.";
 
 const postFieldHints = {
   title:"Nhập tiêu đề từ 5 đến 120 ký tự.",

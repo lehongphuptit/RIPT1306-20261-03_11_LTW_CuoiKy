@@ -16,7 +16,6 @@ const QUICK_PLACES = [
   {name:'Hội An',center:[108.327,15.88],zoom:12},
   {name:'TP. Hồ Chí Minh',center:[106.7,10.8231],zoom:11},
 ];
-function getPosts(data){return Array.isArray(data)?data:(data?.items||data?.posts||data?.data?.items||[]);}
 function getCoords(post){
  const lat=Number(post?.location?.lat),lng=Number(post?.location?.lng);
  return Number.isFinite(lat)&&Number.isFinite(lng)&&post?.location?.lat!=null&&post?.location?.lng!=null&&Math.abs(lat)<=90&&Math.abs(lng)<=180?[lng,lat]:null;
@@ -26,9 +25,25 @@ export default function MapPage({revision=0}){
  const [status,setStatus]=useState(''),[posts,setPosts]=useState([]);
  const [tileDetails,setTileDetails]=useState('');
  useEffect(()=>{
-  let cancelled=false;
-  api.get('/posts?limit=100').then(({data})=>{if(!cancelled)setPosts(getPosts(data).filter(getCoords));}).catch(()=>{if(!cancelled)setStatus('Chưa tải được bài đăng từ máy chủ. Bản đồ nền vẫn có thể sử dụng.');});
-  return ()=>{cancelled=true;};
+  const controller = new AbortController();
+  async function loadPosts() {
+    const located = new Map();
+    let cursor;
+    do {
+      const {data} = await api.get('/posts', {
+        params: {limit: 50, cursor}, signal: controller.signal
+      });
+      for (const post of data.data) {
+        if (getCoords(post)) located.set(post._id, post);
+      }
+      cursor = data.nextCursor;
+    } while (cursor && !controller.signal.aborted);
+    if (!controller.signal.aborted) setPosts([...located.values()]);
+  }
+  loadPosts().catch(() => {
+    if (!controller.signal.aborted) setStatus('Chưa tải được bài đăng. Vui lòng thử lại.');
+  });
+  return () => controller.abort();
  },[revision]);
  useEffect(()=>{
   if(!el.current)return;
@@ -87,12 +102,11 @@ export default function MapPage({revision=0}){
   return ()=>{cancelled=true;};
  },[posts]);
  return <section className="wanderly-map-page">
-  <div className="wanderly-map-heading"><span className="wanderly-map-eyebrow"><MapPin size={15}/> WANDERLY · BẢN ĐỒ DU LỊCH</span><h1>Khám phá Việt Nam</h1><p>Khám phá điểm đến trên bản đồ VIETMAP và mở nhật ký được gắn vị trí.</p></div>
+  <div className="wanderly-map-heading"><h1>Khám phá Việt Nam</h1></div>
   <div className="wanderly-map-quick"><button type="button" onClick={()=>mapRef.current?.flyTo({center:DEFAULT_CENTER,zoom:5.1})}><Navigation size={15}/> Toàn Việt Nam</button>{QUICK_PLACES.map(p=><button key={p.name} type="button" onClick={()=>mapRef.current?.flyTo({center:p.center,zoom:p.zoom})}>{p.name}</button>)}</div>
   {!TILE_KEY?<div className="wanderly-map-alert">Chưa cấu hình VIETMAP Tilemap API Key. Đang dùng bản đồ dự phòng OpenFreeMap. Thêm <code>VITE_VIETMAP_TILE_KEY</code> vào <code>client/.env.local</code> rồi khởi động lại Vite để thử VIETMAP.</div>:null}
   {status&&<div className="wanderly-map-alert" role="status">{status}{tileDetails&&<details><summary>Chi tiết lỗi tile (đã ẩn API key)</summary><code style={{overflowWrap:'anywhere'}}>{tileDetails}</code></details>}</div>}
   <div className="wanderly-map-canvas" ref={el} aria-label="Bản đồ VIETMAP" />
   <div className="wanderly-map-footer"><span><MapPin size={15}/> {posts.length} nhật ký có tọa độ trong dữ liệu đã tải</span><Link to="/">Xem nhật ký <RefreshCw size={14}/></Link></div>
-  <p className="wanderly-map-disclaimer">Tên địa danh và đường ranh giới phụ thuộc dữ liệu VIETMAP. Hãy kiểm tra trực tiếp Hoàng Sa, Trường Sa ở mức thu phóng phù hợp trước khi sử dụng bản đồ để trình bày lãnh thổ.</p>
  </section>;
 }

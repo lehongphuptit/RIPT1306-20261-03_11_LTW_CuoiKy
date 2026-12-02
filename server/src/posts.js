@@ -114,8 +114,50 @@ async function decorate(list, u) {
     liked: mine.some((l) => same(l.post, p._id)),
   }));
 }
+async function rankedPosts(filter, sort, limit, cursor) {
+  const direction = sort === "price_asc" ? 1 : -1;
+  const pipeline = [{ $match: Post.find(filter).cast(Post) }];
+  if (sort === "likes") {
+    pipeline.push({ $lookup: {
+      from: Like.collection.name, localField: "_id", foreignField: "post",
+      pipeline: [{ $count: "count" }], as: "likes"
+    } }, { $set: { rank: { $ifNull: [{ $first: "$likes.count" }, 0] } } });
+  } else {
+    pipeline.push({ $set: { rank: { $ifNull: ["$cost", 0] } } });
+  }
+  if (cursor) {
+    let boundary;
+    try {
+      boundary = JSON.parse(Buffer.from(cursor, "base64url").toString());
+      if (boundary.sort !== sort || !Number.isFinite(boundary.rank)) throw Error();
+      oid(boundary.id);
+    } catch {
+      fail(400, "Cursor không hợp lệ");
+    }
+    const id = Post.schema.path("_id").cast(boundary.id);
+    pipeline.push({ $match: { $or: [
+      { rank: { [direction === 1 ? "$gt" : "$lt"]: boundary.rank } },
+      { rank: boundary.rank, _id: { $lt: id } }
+    ] } });
+  }
+  pipeline.push({ $sort: { rank: direction, _id: -1 } }, { $limit: limit + 1 },
+    { $project: { rank: 1 } });
+  const ranked = await Post.aggregate(pipeline);
+  const rows = ranked.slice(0, limit);
+  const docs = await Post.find({ $and: [filter, { _id: { $in: rows.map(row => row._id) } }] })
+    .select("+savedBy").populate("author", publicFields);
+  const byId = new Map(docs.map(doc => [String(doc._id), doc]));
+  const last = rows.at(-1);
+  return {
+    items: rows.map(row => byId.get(String(row._id))).filter(Boolean),
+    nextCursor: ranked.length > limit ? Buffer.from(JSON.stringify({
+      sort, rank: last.rank, id: last._id
+    })).toString("base64url") : null
+  };
+}
 async function list(req, res, feed = false) {
-  const { limit, filter } = pagination(req);
+  const sort = parse(z.enum(["newest", "likes", "price_asc", "price_desc"]), req.query.sort ?? "newest");
+  const { limit, filter } = pagination(sort === "newest" ? req : { query: { limit: req.query.limit } });
   const filters = [await visibleFilter(req.user), filter];
   if (req.path === "/saved") filters.push({savedBy:req.user._id});
   if (req.query.author) filters.push({ author: oid(req.query.author) });
@@ -135,6 +177,26 @@ async function list(req, res, feed = false) {
         ? { hashtags: q.slice(1).toLowerCase() }
         : { "location.nameKey": { $regex: literal } },
     );
+  }
+  const place = String(req.query.place || "").trim().slice(0, 120);
+  if (place) {
+    const literal = normalize(place).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filters.push({ "location.nameKey": { $regex: literal } });
+  }
+  if (req.query.tags) {
+    const tags = parse(z.string().max(750), req.query.tags).split(",")
+      .map(tag => tag.trim().toLowerCase()).filter(Boolean);
+    if (tags.length) filters.push({ hashtags: { [req.query.tagMode === "any" ? "$in" : "$all"]: tags } });
+  }
+  const cost = z.coerce.number().finite().min(0).max(999999999999);
+  const range = {};
+  if (req.query.minCost) range.$gte = parse(cost, req.query.minCost);
+  if (req.query.maxCost) range.$lte = parse(cost, req.query.maxCost);
+  if (range.$gte > range.$lte) fail(400, "Chi phí tối đa phải bằng hoặc lớn hơn chi phí tối thiểu.");
+  if (Object.keys(range).length) filters.push({ cost: range });
+  if (sort !== "newest") {
+    const { items, nextCursor } = await rankedPosts({ $and: filters }, sort, limit, req.query.cursor);
+    return res.json({ data: await decorate(items, req.user), nextCursor });
   }
   const items = await Post.find({ $and: filters }).select("+savedBy")
     .populate("author", publicFields)

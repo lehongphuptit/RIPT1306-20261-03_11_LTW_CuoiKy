@@ -18,11 +18,10 @@ function Account() {
   return (
     <main style={{ maxWidth: 650, margin: "60px auto", padding: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h1 style={{ fontSize: 28 }}>Travel Diary</h1>
+        <h1 style={{ fontSize: 28 }}>{user.displayName}</h1>
         <NotificationBell />
       </div>
-      <p>Đăng nhập thành công: {user.displayName}</p>
-      <p>Vai trò từ server: {user.role}</p>
+      {user.role === "admin" && <p>Quản trị viên</p>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 20 }}>
         <Link to="/posts/new" style={{ padding: "10px 16px", background: "#1F3333", color: "white", borderRadius: 999, textDecoration: "none", fontSize: 14 }}>
           + Đăng bài mới
