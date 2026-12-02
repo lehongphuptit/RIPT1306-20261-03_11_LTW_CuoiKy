@@ -6,8 +6,7 @@ import '@vietmap/vietmap-gl-js/dist/vietmap-gl.css';
 import './map-page.css';
 
 const DEFAULT_CENTER = [106.7,16.2];
-const TILE_KEY = (import.meta.env.VITE_VIETMAP_TILE_KEY || '').trim();
-const VIETMAP_STYLE = TILE_KEY ? `https://maps.vietmap.vn/maps/styles/tm/style.json?apikey=${encodeURIComponent(TILE_KEY)}` : null;
+const MAP_API = new URL(api.defaults.baseURL.replace(/\/$/, '') + '/map', window.location.origin).href;
 const TILE_ERROR_TEXT = 'Không tải được bản đồ VIETMAP. Kiểm tra Tilemap Key, quyền truy cập và kết nối mạng. Bản đồ sẽ không tự chuyển sang nhà cung cấp khác.';
 const PLACES = [
  {name:'Hà Nội',center:[105.8542,21.0285],zoom:11,description:'Thủ đô ngàn năm văn hiến'},
@@ -72,14 +71,14 @@ export default function MapPage({revision=0}){
  },[revision]);
  useEffect(()=>{
   if(!el.current)return;
-  if(!VIETMAP_STYLE){setStatus('Chưa có Tilemap Key. Hãy thêm VITE_VIETMAP_TILE_KEY vào client/.env.local rồi khởi động lại Vite.');return;}
   let cancelled=false;
   let map;
   import('@vietmap/vietmap-gl-js/dist/vietmap-gl').then(({default:vietmapgl})=>{
    if(cancelled||!el.current)return;
    map=new vietmapgl.Map({
     container:el.current,
-    style:VIETMAP_STYLE,
+    style:MAP_API + '/maps/styles/tm/style.json',
+    transformRequest: url => ({url: url.replace(/^https:\/\/wanderly-map\.invalid\//, MAP_API + '/')}),
     center:DEFAULT_CENTER,zoom:5.1,minZoom:3,maxZoom:19,
     attributionControl:true
    });
