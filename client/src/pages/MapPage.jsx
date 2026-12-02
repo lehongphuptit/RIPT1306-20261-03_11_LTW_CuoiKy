@@ -134,7 +134,7 @@ export default function MapPage({revision=0}){
   if(place.center)mapRef.current?.flyTo({center:place.center,zoom:place.zoom||11,essential:true});
  }
  return <section className="wanderly-map-page">
-  <div className="wanderly-map-heading"><h1>Khám phá Việt Nam</h1><p>Khám phá địa điểm trên bản đồ VIETMAP và mở nhật ký được gắn vị trí.</p></div>
+  <div className="wanderly-map-heading"><h1>Khám phá Việt Nam</h1></div>
   {status&&<div className="wanderly-map-alert" role="status">{status}{tileDetails&&<details><summary>Chi tiết lỗi tile (đã ẩn API key)</summary><code style={{overflowWrap:'anywhere'}}>{tileDetails}</code></details>}</div>}
   <div className="wanderly-map-layout">
    <div className="wanderly-map-canvas" ref={el} aria-label="Bản đồ VIETMAP" />
@@ -149,7 +149,6 @@ export default function MapPage({revision=0}){
      </button>)}
      {!availablePlaces.length&&<div className="wanderly-map-empty">Không tìm thấy địa điểm. Hãy thử từ khóa khác.</div>}
     </div>
-    <p className="wanderly-map-count-note">Số bài viết được tính từ dữ liệu bài đăng đã tải; bài chưa gắn tên địa điểm có thể không được tính.</p>
    </aside>
   </div>
   <div className="wanderly-map-footer"><span><MapPin size={15}/> {posts.filter(post=>getCoords(post)).length} nhật ký có tọa độ trong dữ liệu đã tải</span><Link to="/">Xem nhật ký <RefreshCw size={14}/></Link></div>
